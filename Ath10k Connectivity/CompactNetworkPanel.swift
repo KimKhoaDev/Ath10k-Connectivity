@@ -15,7 +15,7 @@ struct CompactNetworkPanel: View {
     }
     private func rowsHeight(_ sections: NetworkSections) -> CGFloat {
         let count = sections.known.count + (expanded ? sections.other.count : 0)
-        return min(330, max(76, CGFloat(count) * 38 + (sections.known.isEmpty ? 30 : 62)))
+        return min(330, max(76, CGFloat(count) * 44 + (sections.known.isEmpty ? 30 : 62)))
     }
     var body: some View {
         let sections = self.sections
@@ -81,13 +81,14 @@ struct CompactNetworkPanel: View {
                             HStack {
                                 sectionTitle(L10n.text("Outras redes"))
                                 Spacer()
-                                Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                                Image(systemName: "chevron.right")
+                                    .rotationEffect(.degrees(expanded ? 90 : 0))
                                     .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
                             }.padding(.horizontal, 8).padding(.vertical, 5).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                             .accessibilityValue(expanded ? L10n.text("Expandido") : L10n.text("Recolhido"))
                         if expanded {
-                            ForEach(sections.other) { group in networkRow(group) }
+                            ForEach(sections.other) { group in networkRow(group).transition(.opacity.combined(with: .move(edge: .top))) }
                             if sections.other.isEmpty {
                                 Text(model.scanning ? L10n.text("Pesquisando redes…") : L10n.text("Nenhuma rede disponível"))
                                     .font(.system(size: 12)).foregroundStyle(.secondary)
@@ -95,6 +96,8 @@ struct CompactNetworkPanel: View {
                             }
                         }
                     }.padding(.horizontal, 6).padding(.vertical, 5)
+                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: sections.other.map(\.id))
+                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: sections.known.map(\.id))
                 }.frame(height: rowsHeight(sections))
 
                 if model.switching || model.scanning || (model.canCancel && !model.linkUp) {
@@ -175,7 +178,7 @@ struct CompactNetworkPanel: View {
                     if group.preferred.secure {
                         Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(.secondary)
                     }
-                }.padding(.leading, 8).padding(.trailing, 5).frame(minHeight: 36).contentShape(Rectangle())
+                }.padding(.leading, 8).padding(.trailing, 5).frame(minHeight: 42).contentShape(Rectangle())
             }.buttonStyle(NetworkRowStyle())
                 .accessibilityValue(group.isConnected ? L10n.text("Conectada") : "")
             Button {
@@ -188,6 +191,7 @@ struct CompactNetworkPanel: View {
         }
         .background(hoveredID == group.id ? Color.primary.opacity(0.065) : Color.clear)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .animation(.easeOut(duration: 0.15), value: hoveredID)
         .onHover { hovering in hoveredID = hovering ? group.id : nil }
     }
 }
@@ -206,14 +210,19 @@ private struct NetworkSignalIcon: View {
         ZStack {
             Circle().fill(connected ? Color.accentColor : Color.primary.opacity(0.10))
             Image(systemName: "wifi", variableValue: level)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(connected ? Color.white : Color.primary)
-        }.frame(width: 26, height: 26).accessibilityHidden(true)
+        }.frame(width: 32, height: 32).accessibilityHidden(true)
+            .scaleEffect(connected ? 1.06 : 1)
+            .animation(.spring(response: 0.4, dampingFraction: 0.6), value: connected)
+            .animation(.easeInOut(duration: 0.5), value: level)
     }
 }
 private struct NetworkRowStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.background(configuration.isPressed ? Color.primary.opacity(0.10) : Color.clear)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

@@ -133,6 +133,9 @@ final class NetworkModel: ObservableObject {
         }
         NetworkModel.active = self
         synchronize()
+        for delay in [0.15, 0.35, 0.6] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.synchronize() }
+        }
     }
     // @Published sends objectWillChange even for identical assignments. Avoid
     // rebuilding the menu and main window when the snapshot is unchanged.

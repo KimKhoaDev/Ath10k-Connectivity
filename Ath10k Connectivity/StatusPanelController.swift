@@ -68,7 +68,7 @@ final class StatusPanelController: NSObject {
     func setEnabled(_ enabled: Bool) {
         let image = NSImage(systemSymbolName: enabled ? "wifi" : "wifi.slash", accessibilityDescription: nil)
         image?.isTemplate = true
-        image?.size = NSSize(width: 18, height: 16)
+        image?.size = NSSize(width: 22, height: 19)
         item.button?.image = image
     }
     private func scheduleLayout() {

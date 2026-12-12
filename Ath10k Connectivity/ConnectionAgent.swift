@@ -177,7 +177,7 @@ enum AgentRegistration {
             "MachServices": [ConnectionAgentServer.name: true],
             // The headless service must use the GUI’s effective app language.
             "EnvironmentVariables": ["ATH10K_APP_LANGUAGE": L10n.language], "RunAtLoad": true, "KeepAlive": true,
-            "ProcessType": "Background", "ThrottleInterval": 5, "LimitLoadToSessionType": "Aqua"
+            "ProcessType": "Interactive", "ThrottleInterval": 5, "LimitLoadToSessionType": "Aqua"
         ]
         let bytes = try PropertyListSerialization.data(fromPropertyList: configuration, format: .xml, options: 0)
         let target = "gui/\(getuid())/" + ConnectionAgentServer.name
