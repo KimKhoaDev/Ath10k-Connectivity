@@ -15,7 +15,7 @@ struct CompactNetworkPanel: View {
     }
     private func rowsHeight(_ sections: NetworkSections) -> CGFloat {
         let count = sections.known.count + (expanded ? sections.other.count : 0)
-        return min(330, max(76, CGFloat(count) * 44 + (sections.known.isEmpty ? 30 : 62)))
+        return min(330, max(76, CGFloat(count) * 38 + (sections.known.isEmpty ? 30 : 62)))
     }
     var body: some View {
         let sections = self.sections
@@ -178,7 +178,7 @@ struct CompactNetworkPanel: View {
                     if group.preferred.secure {
                         Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(.secondary)
                     }
-                }.padding(.leading, 8).padding(.trailing, 5).frame(minHeight: 42).contentShape(Rectangle())
+                }.padding(.leading, 8).padding(.trailing, 5).frame(minHeight: 36).contentShape(Rectangle())
             }.buttonStyle(NetworkRowStyle())
                 .accessibilityValue(group.isConnected ? L10n.text("Conectada") : "")
             Button {
@@ -210,9 +210,9 @@ private struct NetworkSignalIcon: View {
         ZStack {
             Circle().fill(connected ? Color.accentColor : Color.primary.opacity(0.10))
             Image(systemName: "wifi", variableValue: level)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(connected ? Color.white : Color.primary)
-        }.frame(width: 32, height: 32).accessibilityHidden(true)
+        }.frame(width: 26, height: 26).accessibilityHidden(true)
             .scaleEffect(connected ? 1.06 : 1)
             .animation(.spring(response: 0.4, dampingFraction: 0.6), value: connected)
             .animation(.easeInOut(duration: 0.5), value: level)
