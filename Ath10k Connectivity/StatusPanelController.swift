@@ -34,7 +34,11 @@ final class StatusPanelController: NSObject {
         panel.hasShadow = true
         panel.contentView = container
         container.wantsLayer = true
-        container.layer?.cornerRadius = 12
+        if #available(macOS 26.0, *) {
+            container.layer?.cornerRadius = 22
+        } else {
+            container.layer?.cornerRadius = 12
+        }
         container.layer?.masksToBounds = true
         hosting.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(hosting)
@@ -48,13 +52,12 @@ final class StatusPanelController: NSObject {
         hosting.layoutChanged = { [weak self] in self?.scheduleLayout() }
         panel.dismiss = { [weak self] in self?.close() }
         if let button = item.button {
-            button.title = "10K"
-            button.font = NSFont.systemFont(ofSize: 11, weight: .semibold)
-            button.imagePosition = .imageLeading
+            button.title = ""
+            button.imagePosition = .imageOnly
             button.imageScaling = .scaleProportionallyDown
             button.target = self
             button.action = #selector(toggle(_:))
-            button.setAccessibilityLabel("Ath10k Connectivity")
+            button.setAccessibilityLabel("Mac Connectivity")
         }
         setEnabled(true)
     }
@@ -106,7 +109,15 @@ final class StatusPanelController: NSObject {
         }
         refreshLayout()
         NSApp.unhide(nil)
+        let fade = !panel.isVisible && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if fade { panel.alphaValue = 0 }
         panel.makeKeyAndOrderFront(nil)
+        if fade {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.18
+                panel.animator().alphaValue = 1
+            }
+        }
         button.highlight(true)
         startWatching()
     }
@@ -223,6 +234,6 @@ enum AppAbout {
                              .paragraphStyle: paragraph]))
         }
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationName: "Mac Connectivity"])
     }
 }

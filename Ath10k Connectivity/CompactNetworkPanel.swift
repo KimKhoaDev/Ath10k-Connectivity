@@ -13,12 +13,13 @@ struct CompactNetworkPanel: View {
         NetworkSections(networks: model.networks, profiles: model.profiles,
                         connectedBSSID: model.linkUp ? model.connectedBSSID : "")
     }
-    private var rowsHeight: CGFloat {
+    private func rowsHeight(_ sections: NetworkSections) -> CGFloat {
         let count = sections.known.count + (expanded ? sections.other.count : 0)
         return min(330, max(76, CGFloat(count) * 38 + (sections.known.isEmpty ? 30 : 62)))
     }
     var body: some View {
-        VStack(spacing: 0) {
+        let sections = self.sections
+        return VStack(spacing: 0) {
             HStack {
                 Text(L10n.text("Wi-Fi")).font(.system(size: 14, weight: .semibold))
                 Spacer()
@@ -34,7 +35,7 @@ struct CompactNetworkPanel: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(model.status, systemImage: "exclamationmark.circle")
                         .font(.system(size: 12)).foregroundStyle(.secondary)
-                    Button(L10n.text("Abrir diagnóstico…")) { open(.diagnostics) }.buttonStyle(.link)
+                    Button(L10n.text("Abrir diagnóstico…")) { open(.diagnostics) }.modifier(GlassButton())
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
             } else if !model.wifiEnabled {
                 Label(L10n.text("Conexões Wi-Fi pausadas"), systemImage: "wifi.slash")
@@ -44,7 +45,7 @@ struct CompactNetworkPanel: View {
                     HStack {
                         Text(model.status).font(.caption)
                         Spacer()
-                        Button(L10n.text("Desconectar")) { model.disconnect() }
+                        Button(L10n.text("Desconectar")) { model.disconnect() }.modifier(GlassButton())
                     }.padding(.horizontal, 14).padding(.bottom, 10)
                 }
             } else {
@@ -76,7 +77,7 @@ struct CompactNetworkPanel: View {
                                 }.padding(.horizontal, 8).padding(.vertical, 5)
                             }.buttonStyle(NetworkRowStyle())
                         }
-                        Button { withAnimation(.easeInOut(duration: 0.16)) { expanded.toggle() } } label: {
+                        Button { withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { expanded.toggle() } } label: {
                             HStack {
                                 sectionTitle(L10n.text("Outras redes"))
                                 Spacer()
@@ -94,7 +95,7 @@ struct CompactNetworkPanel: View {
                             }
                         }
                     }.padding(.horizontal, 6).padding(.vertical, 5)
-                }.frame(height: rowsHeight)
+                }.frame(height: rowsHeight(sections))
 
                 if model.switching || model.scanning || (model.canCancel && !model.linkUp) {
                     HStack(spacing: 8) {
@@ -113,7 +114,7 @@ struct CompactNetworkPanel: View {
                     HStack {
                         Text(L10n.text("Conexão automática pausada")).font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button(L10n.text("Retomar")) { model.resumeAutoJoin() }.buttonStyle(.link)
+                        Button(L10n.text("Retomar")) { model.resumeAutoJoin() }.modifier(GlassButton())
                     }.padding(.horizontal, 14).padding(.vertical, 7)
                 }
                 Button(L10n.text("Outra rede…")) { model.selection = nil; open(.connection) }
@@ -145,7 +146,7 @@ struct CompactNetworkPanel: View {
         }
         .frame(width: 320)
         .fixedSize(horizontal: false, vertical: true)
-        .background(.regularMaterial)
+        .modifier(GlassPanel())
     }
     private func sectionTitle(_ title: String) -> some View {
         Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
@@ -186,7 +187,7 @@ struct CompactNetworkPanel: View {
                 .accessibilityLabel(L10n.format("Detalhes de %@", group.preferred.name))
         }
         .background(hoveredID == group.id ? Color.primary.opacity(0.065) : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .onHover { hovering in hoveredID = hovering ? group.id : nil }
     }
 }
@@ -213,7 +214,7 @@ private struct NetworkSignalIcon: View {
 private struct NetworkRowStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.background(configuration.isPressed ? Color.primary.opacity(0.10) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 private struct FooterRowStyle: ButtonStyle {
@@ -222,7 +223,35 @@ private struct FooterRowStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
             .padding(.horizontal, 8).contentShape(Rectangle())
             .background(configuration.isPressed ? Color.primary.opacity(0.09) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
+
+// Liquid Glass needs the macOS 26 SDK to build and macOS 26 to show.
+private struct GlassPanel: ViewModifier {
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        } else {
+            content.background(.regularMaterial)
+        }
+        #else
+        content.background(.regularMaterial)
+        #endif
+    }
+}
+private struct GlassButton: ViewModifier {
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            content.buttonStyle(.glass)
+        } else {
+            content.buttonStyle(.bordered)
+        }
+        #else
+        content.buttonStyle(.bordered)
+        #endif
+    }
+}
