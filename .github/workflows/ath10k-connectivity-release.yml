@@ -163,6 +163,7 @@ jobs:
             while IFS= read -r -d '' library; do
               /usr/bin/codesign --force --sign - "$library"
             done < <(/usr/bin/find "$APP_PATH/Contents" -type f -name '*.dylib' -print0)
+            sh scripts/build-controls.sh "$APP_PATH"
             /usr/bin/codesign --force --sign - "$APP_PATH"
             /usr/bin/codesign --verify --deep --strict "$APP_PATH"
             /usr/bin/plutil -lint "$APP_PATH/Contents/Info.plist"

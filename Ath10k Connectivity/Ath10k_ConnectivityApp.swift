@@ -16,9 +16,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.accessory)
         _ = model
         prepareStatusPanel()
+        // Control Center controls (Controls/Controls.swift) signal us here.
+        let center = DistributedNotificationCenter.default()
+        center.addObserver(self, selector: #selector(controlToggle(_:)),
+                           name: Notification.Name("br.com.jonasw8.ath10k.control.toggle"), object: nil,
+                           suspensionBehavior: .deliverImmediately)
+        center.addObserver(self, selector: #selector(controlShow(_:)),
+                           name: Notification.Name("br.com.jonasw8.ath10k.control.show"), object: nil,
+                           suspensionBehavior: .deliverImmediately)
         if !launchInBackground { showMainWindow() }
         else { NSLog("Ath10k Connectivity: background launch; panel remains closed") }
     }
+    @objc private func controlToggle(_ notification: Notification) {
+        if model.available { model.setWiFiEnabled(!model.wifiEnabled) }
+    }
+    @objc private func controlShow(_ notification: Notification) { showMainWindow() }
     private func captureLaunchOrigin() {
         launchInBackground = launchInBackground || AppLaunchPolicy.startsInBackground(
             arguments: CommandLine.arguments, event: NSAppleEventManager.shared().currentAppleEvent)

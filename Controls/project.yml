@@ -1,0 +1,20 @@
+name: Controls
+targets:
+  Ath10kControls:
+    type: app-extension
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources: [Controls.swift]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Ath10k Connectivity
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: br.com.jonasw8.Ath10k-Connectivity.Controls
+      MARKETING_VERSION: "2.0.0"
+      CURRENT_PROJECT_VERSION: "19"
+      SWIFT_VERSION: "5.0"
