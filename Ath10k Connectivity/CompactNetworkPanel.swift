@@ -167,7 +167,8 @@ struct CompactNetworkPanel: View {
                         Text(group.preferred.name).font(.system(size: 13, weight: .medium))
                             .lineLimit(1).truncationMode(.middle)
                         if group.isConnected {
-                            Text(model.activeRadio.summary).font(.system(size: 10)).foregroundStyle(.secondary)
+                            Text(model.signal == Int(Int32.min) ? model.activeRadio.summary
+                                 : "\(model.activeRadio.summary) · \(model.signal) dBm").font(.system(size: 10)).foregroundStyle(.secondary)
                         } else if !group.preferred.supported {
                             Text(L10n.text("Conexão não disponível")).font(.system(size: 10)).foregroundStyle(.secondary)
                         } else if group.has2GHz && group.has5GHz {

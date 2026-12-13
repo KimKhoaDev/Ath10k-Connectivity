@@ -31,9 +31,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             showAbout: { [weak self] in self?.showAbout() }))
         panel.setEnabled(model.wifiEnabled)
         statusPanel = panel
-        statusUpdates = model.$wifiEnabled.removeDuplicates().sink { [weak panel] enabled in
-            Task { @MainActor in panel?.setEnabled(enabled) }
-        }
+        statusUpdates = model.$wifiEnabled
+            .combineLatest(model.$linkUp, model.$signal, model.$connectedSSID)
+            .sink { [weak panel] enabled, connected, signal, name in
+                Task { @MainActor in
+                    panel?.setStatus(enabled: enabled, connected: connected, signal: signal, name: name)
+                }
+            }
         prepareApplicationMenu()
     }
     private func prepareApplicationMenu() {

@@ -65,8 +65,18 @@ final class StatusPanelController: NSObject {
         hosting.rootView = AnyView(content)
         refreshLayout()
     }
-    func setEnabled(_ enabled: Bool) {
-        let image = NSImage(systemSymbolName: enabled ? "wifi" : "wifi.slash", accessibilityDescription: nil)
+    /// The menu bar icon follows the connection: bars for signal, empty when not connected.
+    func setStatus(enabled: Bool, connected: Bool, signal: Int, name: String) {
+        var level = 0.0
+        if connected {
+            level = signal == Int(Int32.min) ? 1 : signal < -80 ? 0.25 : signal < -70 ? 0.5 : signal < -60 ? 0.75 : 1
+        }
+        setEnabled(enabled, level: level)
+        item.button?.toolTip = enabled && connected ? name : nil
+    }
+    func setEnabled(_ enabled: Bool, level: Double = 1) {
+        let image = NSImage(systemSymbolName: enabled ? "wifi" : "wifi.slash", variableValue: level,
+                            accessibilityDescription: nil)
         image?.isTemplate = true
         image?.size = NSSize(width: 18, height: 16)
         item.button?.image = image
