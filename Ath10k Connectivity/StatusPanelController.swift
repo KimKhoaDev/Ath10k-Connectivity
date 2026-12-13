@@ -57,7 +57,7 @@ final class StatusPanelController: NSObject {
             button.imageScaling = .scaleProportionallyDown
             button.target = self
             button.action = #selector(toggle(_:))
-            button.setAccessibilityLabel("Mac Connectivity")
+            button.setAccessibilityLabel("Ath10k Connectivity")
         }
         setEnabled(true)
     }
@@ -244,6 +244,6 @@ enum AppAbout {
                              .paragraphStyle: paragraph]))
         }
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationName: "Mac Connectivity"])
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 }

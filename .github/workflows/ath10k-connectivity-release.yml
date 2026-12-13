@@ -332,5 +332,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "build-$GITHUB_RUN_NUMBER" dist/* --target "$GITHUB_SHA" \
-            --title "Mac Connectivity build $GITHUB_RUN_NUMBER" \
+            --title "Ath10k Connectivity build $GITHUB_RUN_NUMBER" \
             --notes "Intel build. Not notarized."

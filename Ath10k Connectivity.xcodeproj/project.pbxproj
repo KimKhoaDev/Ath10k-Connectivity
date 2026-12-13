@@ -284,7 +284,6 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Mac Connectivity";
 				INFOPLIST_KEY_LSUIElement = YES;
                 INFOPLIST_KEY_CFBundleDevelopmentRegion = en;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -325,7 +324,6 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Mac Connectivity";
 				INFOPLIST_KEY_LSUIElement = YES;
                 INFOPLIST_KEY_CFBundleDevelopmentRegion = en;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";

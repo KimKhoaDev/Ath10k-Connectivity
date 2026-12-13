@@ -212,7 +212,7 @@ private struct NetworkSignalIcon: View {
             Circle().fill(connected ? Color.accentColor : Color.primary.opacity(0.10))
             Image(systemName: "wifi", variableValue: level)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(connected ? Color.white : Color.primary)
+                .foregroundStyle(connected ? Color.white : level <= 0.25 ? Color.orange : Color.primary)
         }.frame(width: 26, height: 26).accessibilityHidden(true)
             .scaleEffect(connected ? 1.06 : 1)
             .animation(.spring(response: 0.4, dampingFraction: 0.6), value: connected)

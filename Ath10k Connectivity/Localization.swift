@@ -19,7 +19,6 @@ enum L10n {
     }
     static func text(_ key: String, in bundle: Bundle? = nil) -> String {
         (bundle ?? resourceBundle).localizedString(forKey: key, value: nil, table: "Localizable")
-            .replacingOccurrences(of: "Ath10k Connectivity", with: "Mac Connectivity")
     }
     static func format(_ key: String, _ arguments: CVarArg...) -> String {
         formatted(key, arguments: arguments, in: resourceBundle)
