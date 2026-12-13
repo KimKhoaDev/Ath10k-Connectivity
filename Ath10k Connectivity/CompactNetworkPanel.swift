@@ -20,16 +20,13 @@ struct CompactNetworkPanel: View {
     var body: some View {
         let sections = self.sections
         return VStack(spacing: 0) {
-            HStack {
-                Text(L10n.text("Wi-Fi")).font(.system(size: 14, weight: .semibold))
-                Spacer()
-                Toggle(L10n.text("Wi-Fi"), isOn: Binding(get: { model.wifiEnabled }, set: model.setWiFiEnabled))
-                    .labelsHidden().toggleStyle(.switch).controlSize(.small)
-                    .disabled(!model.available)
-                    .help(L10n.text("Pausa a conexão e as buscas do app. O rádio não é desligado fisicamente."))
-            }.padding(.horizontal, 14).padding(.vertical, 12)
-
-            Divider().padding(.horizontal, 12)
+            WiFiTile(on: model.wifiEnabled,
+                     detail: model.wifiEnabled && model.linkUp ? model.connectedSSID : model.status) {
+                model.setWiFiEnabled(!model.wifiEnabled)
+            }
+            .disabled(!model.available)
+            .help(L10n.text("Pausa a conexão e as buscas do app. O rádio não é desligado fisicamente."))
+            .padding(10)
 
             if !model.available {
                 VStack(alignment: .leading, spacing: 8) {
@@ -263,5 +260,50 @@ private struct GlassButton: ViewModifier {
         #else
         content.buttonStyle(.bordered)
         #endif
+    }
+}
+
+// Control Center-style Wi-Fi tile: tap to switch on or off.
+private struct WiFiTile: View {
+    let on: Bool
+    let detail: String
+    let toggle: () -> Void
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack(spacing: 10) {
+                ZStack {
+                    Circle().fill(on ? Color.accentColor : Color.primary.opacity(0.14))
+                    Image(systemName: on ? "wifi" : "wifi.slash")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(on ? Color.white : Color.primary)
+                }
+                .frame(width: 36, height: 36)
+                .scaleEffect(on || reduceMotion ? 1 : 0.9)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(L10n.text("Wi-Fi")).font(.system(size: 13, weight: .semibold))
+                    Text(detail).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(8)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(TileStyle())
+        .background(Capsule().fill(Color.primary.opacity(hovering ? 0.12 : 0.07)))
+        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.18), lineWidth: 1))
+        .onHover { hovering = $0 }
+        .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.65), value: on)
+        .animation(.easeOut(duration: 0.15), value: hovering)
+        .accessibilityValue(on ? "1" : "0")
+    }
+}
+private struct TileStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
