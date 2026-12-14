@@ -243,6 +243,14 @@ enum AppAbout {
                 attributes: [.link: url, .font: NSFont.systemFont(ofSize: 12),
                              .paragraphStyle: paragraph]))
         }
+        credits.append(NSAttributedString(string: "\n\nFork by KimKhoaDev\n",
+            attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.labelColor,
+                         .paragraphStyle: paragraph]))
+        if let url = URL(string: "https://github.com/KimKhoaDev/Ath10k-Connectivity") {
+            credits.append(NSAttributedString(string: "github.com/KimKhoaDev",
+                attributes: [.link: url, .font: NSFont.systemFont(ofSize: 12),
+                             .paragraphStyle: paragraph]))
+        }
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
